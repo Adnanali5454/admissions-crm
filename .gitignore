@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+.env
+.env.local
+raw/**/*token*
+raw/**/*auth*
+
+
+# Screenshots the desktop app saves here when files are shared into the chat.
+# They are conversation artefacts, not part of the project.
+Claude outputs/
+ops/.env.production
+ops/logs/
+.env
+*.dump
+*.dump.gpg
+backups/

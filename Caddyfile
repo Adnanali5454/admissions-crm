@@ -1,0 +1,9 @@
+# Terminates TLS (a certificate is fetched and renewed automatically) and passes traffic to the app.
+# DNS for crm.example.com must point at this server before the first start, or Caddy cannot get the certificate.
+{$DOMAIN:crm.example.com} {
+	encode gzip zstd
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy app:3000
+}
