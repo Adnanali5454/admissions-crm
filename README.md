@@ -36,6 +36,7 @@
 - [Security model](#security-model)
 - [Testing](#testing)
 - [Project layout](#project-layout)
+- [Known limits](#known-limits)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License and credit](#license-and-credit)
@@ -247,6 +248,18 @@ admissions-crm/
 ├── Dockerfile, docker-compose.yml, Caddyfile
 └── .env.example
 ```
+
+## Known limits
+
+Being upfront saves you time:
+
+- **Passwordless sign-in needs email.** Login uses one-time codes, so production needs working SMTP. Locally, set `OTP_DEV_ECHO=true` to print codes to the log.
+- **Messaging providers are yours to set up.** WhatsApp (Meta), SMS (including India's DLT registration) and telephony need your own provider accounts and approvals.
+- **Built with Indian admissions teams in mind.** DLT sender IDs and Meta template approval are included; other regions may need extra provider work.
+- **Respect contact rules.** Contact governance (caps, quiet hours, DND) helps, but you remain responsible for consent and local messaging law.
+- **Back up before upgrading.** Use `scripts/backup.sh` first.
+
+Found a gap? [Open an issue](https://github.com/Adnanali5454/admissions-crm/issues).
 
 ## Roadmap
 
