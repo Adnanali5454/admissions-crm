@@ -22,8 +22,57 @@
 
 ---
 
+## See it in action
+
+<p align="center">
+  <img src="docs/assets/hero.png" alt="Admissions CRM hero" width="100%">
+</p>
+
+### Demo video
+
+<p align="center">
+  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" alt="Admissions CRM demo: sign in, dashboard, leads, lead detail, applications, payments, calendar, stages, automations" width="88%"></a>
+  <br><sub>Screen recording (53 s). Click for the full-quality MP4. Shows sign-in, the dashboard, the leads list, a lead record, applications, payments, the calendar, pipeline stages and the automation builder.</sub>
+</p>
+
+### Animated walkthrough
+
+<p align="center">
+  <a href="docs/assets/walkthrough.mp4"><img src="docs/assets/walkthrough.gif" alt="Admissions CRM animated walkthrough" width="88%"></a>
+  <br><sub>Feature walkthrough. Click for the MP4.</sub>
+</p>
+
+### Screenshots
+
+<table>
+<tr><td width="50%"><a href="docs/assets/01-dashboard.png"><img src="docs/assets/01-dashboard.png" alt="Dashboard"></a><br><b>Dashboard</b><br><sub>Outcome-first overview: intake, needs-attention queue and response times.</sub></td><td width="50%"><a href="docs/assets/02-leads.png"><img src="docs/assets/02-leads.png" alt="Leads"></a><br><b>Leads</b><br><sub>Search, saved views and an advanced filter builder that lives in the URL.</sub></td></tr>
+<tr><td width="50%"><a href="docs/assets/03-lead-detail.png"><img src="docs/assets/03-lead-detail.png" alt="Lead detail"></a><br><b>Lead detail</b><br><sub>Timeline, follow-ups, communications, payments and applications on one record.</sub></td><td width="50%"><a href="docs/assets/04-pipeline-stages.png"><img src="docs/assets/04-pipeline-stages.png" alt="Pipeline stages"></a><br><b>Pipeline stages</b><br><sub>Stages and sub-stages with SLAs, entry gates and transition rules.</sub></td></tr>
+<tr><td width="50%"><a href="docs/assets/05-automations.png"><img src="docs/assets/05-automations.png" alt="Automation engine"></a><br><b>Automation engine</b><br><sub>Trigger, condition and action, authored on screen with a dry-run mode.</sub></td><td width="50%"><a href="docs/assets/07-payments.png"><img src="docs/assets/07-payments.png" alt="Payments"></a><br><b>Payments</b><br><sub>Fees, installments, coupons and offline payments in one ledger.</sub></td></tr>
+<tr><td width="50%"><a href="docs/assets/08-applications.png"><img src="docs/assets/08-applications.png" alt="Applications"></a><br><b>Applications</b><br><sub>Applications, offers and acceptance rate at a glance.</sub></td><td width="50%"><a href="docs/assets/09-calendar.png"><img src="docs/assets/09-calendar.png" alt="Calendar"></a><br><b>Calendar</b><br><sub>Follow-ups, tasks and fee due dates on one grid.</sub></td></tr>
+</table>
+
+### How it works
+
+Every enquiry follows the same path: it arrives from a channel, is routed to a counsellor, moves through SLA-tracked stages with automations firing along the way, and ends as a paid, enrolled student.
+
+```mermaid
+flowchart LR
+  A[Enquiry<br/>forms, landing pages, WhatsApp, calls] --> B[Raw lead triage<br/>dedupe + merge]
+  B --> C[Routing<br/>round-robin or rules]
+  C --> D[Counsellor works the lead<br/>timeline, follow-ups, scoring]
+  D --> E{Pipeline stage + SLA}
+  E -- breach --> F[Automation<br/>escalate, message, task]
+  F --> D
+  E --> G[Application + offer]
+  G --> H[Fees, coupons, payments]
+  H --> I[Enrolled student<br/>portal access]
+```
+
+<sub>All media above was captured from a local run against seeded dummy data (fake names, `example.com` addresses). The CRM screens run exactly as shipped; only the data is demo data.</sub>
+
 ## Table of contents
 
+- [See it in action](#see-it-in-action)
 - [Why this CRM](#why-this-crm)
 - [Feature tour](#feature-tour)
 - [Architecture](#architecture)
