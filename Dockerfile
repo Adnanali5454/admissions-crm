@@ -12,7 +12,7 @@ FROM node:22-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 # psql applies the database migrations on start; tini reaps child processes and forwards stop signals.
-RUN apk add --no-cache postgresql16-client tini curl
+RUN apk add --no-cache postgresql-client tini curl
 # The whole app tree travels, not just .next/standalone: the worker runs from source with tsx.
 COPY --from=build /app /app
 RUN chmod +x /app/docker/entrypoint.sh
