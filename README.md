@@ -185,6 +185,8 @@ The engineering guide, with every design decision, is in [app/README.md](app/REA
 
 ## Quick start (local)
 
+New to this? Follow the [step-by-step guide](docs/STEP_BY_STEP.md). It starts from an empty computer.
+
 Needs Node 22 and PostgreSQL 16.
 
 ```bash
@@ -192,6 +194,7 @@ git clone https://github.com/Adnanali5454/admissions-crm.git
 cd admissions-crm/app
 cp .env.example .env              # local defaults work
 npm ci --include=dev
+export DATABASE_URL=postgres://crm:crm@localhost:5432/crm   # same value as in .env, used by psql below
 npm run db:push                   # baseline schema
 for f in drizzle/00[0-9][0-9]_*.sql; do psql "$DATABASE_URL" -q -f "$f"; done   # migrations (idempotent)
 npm run db:seed                   # starter organization and configuration
