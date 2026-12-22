@@ -1,4 +1,4 @@
--- edMission groups: a group has several heads and several members, each with a sibling-visibility flag.
+-- Groups: a group has several heads and several members, each with a sibling-visibility flag.
 -- groups.head_id stays for older code; its value is copied into group_heads once.
 CREATE TABLE IF NOT EXISTS group_heads (
   group_id uuid NOT NULL REFERENCES groups(id) ON DELETE CASCADE,

@@ -143,7 +143,7 @@ async function main() {
   await page.fill('input[name=last_name]', `Test${stamp}`);
   await page.fill('input[name=phone]', phone);
   await page.fill('input[name=email]', `pw${stamp}@example.com`);
-  await Promise.all([page.waitForURL(/\/leads\/[0-9a-f-]{36}/, { timeout: 20000 }), page.click('.main form button[type=submit]')]);
+  await Promise.all([page.waitForURL(/\/leads\/[0-9a-f-]{36}/, { timeout: 20000 }), page.click('main form.form button[type=submit]')]);
   const leadUrl = page.url();
   const leadId = leadUrl.match(/\/leads\/([0-9a-f-]{36})/)?.[1] ?? '';
   check('create a lead through the form', !!leadId, leadUrl);
@@ -157,18 +157,18 @@ async function main() {
   await go(`/leads/new`);
   await page.fill('input[name=first_name]', 'Duplicate');
   await page.fill('input[name=phone]', phone);
-  await page.click('.main form button[type=submit]');
+  await page.click('main form.form button[type=submit]');
   await settle();
   check('a duplicate phone opens the existing lead instead of creating another',
     page.url().includes(leadId), page.url());
   const dupeCount = Number((await pool.query(
-    `SELECT count(*)::int AS n FROM leads WHERE phone=$1`, [phone])).rows[0].n);
+    `SELECT count(*)::int AS n FROM leads WHERE right(regexp_replace(phone, '\\D', '', 'g'), 10) = right($1, 10)`, [phone])).rows[0].n);
   check('no duplicate row was written', dupeCount === 1, `found ${dupeCount}`);
 
   /* ── add a note ──────────────────────────────────────────────── */
   await go(`/leads/${leadId}?tab=notes`);
   await page.fill('textarea[name=body]', 'Spoke to the applicant, wants the weekend batch.');
-  await page.click('.main button:has-text("Save note")');
+  await page.click('main button:has-text("Save note")');
   await settle();
   const noteRows = Number((await pool.query(
     `SELECT count(*)::int AS n FROM lead_activities WHERE lead_id=$1 AND type='note_added'`, [leadId])).rows[0].n);
@@ -182,8 +182,9 @@ async function main() {
   await go(`/leads/${leadId}?tab=calls`);
   await page.selectOption('select[name=direction]', 'incoming');
   await page.selectOption('select[name=callStatus]', 'answered');
+  await page.selectOption('select[name=disposition]', 'connected_interested');
   await page.fill('input[name=duration]', '120');
-  await page.click('.main button:has-text("Log call")');
+  await page.click('main button:has-text("Log call")');
   await settle();
 
   const afterCall = (await pool.query(
@@ -205,7 +206,7 @@ async function main() {
   await go(`/leads/${leadId}?tab=overview&move=1`);
   check('the stage form opens from the record', !!(await page.$('select[name=stageId]')));
   await page.selectOption('select[name=stageId]', negative.id);
-  await page.click('.main button:has-text("Move stage")');
+  await page.click('main button:has-text("Move stage")');
   await settle();
   check('a note-required stage refuses the move without a note',
     page.url().includes('error='), page.url());
@@ -219,7 +220,7 @@ async function main() {
   await page.selectOption('select[name=stageId]', negative.id);
   await page.selectOption('select[name=subStageId]', notInService.id);
   await page.fill('textarea[name=note]', 'Number disconnected on three separate attempts.');
-  await page.click('.main button:has-text("Move stage")');
+  await page.click('main button:has-text("Move stage")');
   await settle(700);
 
   const moved = (await pool.query(
@@ -237,7 +238,8 @@ async function main() {
   await go(`/leads/${leadId}?tab=calls`);
   await page.selectOption('select[name=direction]', 'outgoing');
   await page.selectOption('select[name=callStatus]', 'unanswered');
-  await page.click('.main button:has-text("Log call")');
+  await page.selectOption('select[name=disposition]', 'not_picked');
+  await page.click('main button:has-text("Log call")');
   await settle();
   check('an outbound call to a suppressed lead is blocked', page.url().includes('blocked='), page.url());
 
@@ -252,7 +254,8 @@ async function main() {
   await page.check('input[name=override]');
   await page.selectOption('select[name=direction]', 'outgoing');
   await page.selectOption('select[name=callStatus]', 'unanswered');
-  await page.click('.main button:has-text("Log call")');
+  await page.selectOption('select[name=disposition]', 'not_picked');
+  await page.click('main button:has-text("Log call")');
   await settle();
   const afterOverride = (await pool.query(
     `SELECT c.outgoing_unanswered, s.engagement FROM lead_counters c
@@ -280,14 +283,16 @@ async function main() {
   await go(`/leads/${capLead}?tab=calls`);
   await page.selectOption('select[name=direction]', 'outgoing');
   await page.selectOption('select[name=callStatus]', 'unanswered');
-  await page.click('.main button:has-text("Log call")');
+  await page.selectOption('select[name=disposition]', 'not_picked');
+  await page.click('main button:has-text("Log call")');
   await settle();
   check('a lead over the daily cap is blocked without an override', page.url().includes('blocked='), page.url());
 
   await page.check('input[name=override]');
   await page.selectOption('select[name=direction]', 'outgoing');
   await page.selectOption('select[name=callStatus]', 'unanswered');
-  await page.click('.main button:has-text("Log call")');
+  await page.selectOption('select[name=disposition]', 'not_picked');
+  await page.click('main button:has-text("Log call")');
   await settle(700);
   check('an explicit override clears an overridable cap',
     Number((await pool.query(`SELECT outgoing_unanswered FROM lead_counters WHERE lead_id=$1`,
@@ -302,7 +307,7 @@ async function main() {
   await go(`/leads/${leadId}?tab=followups`);
   await page.fill('input[name=dueAt]', due);
   await page.fill('input[name=message]', 'Check whether the number has been reconnected');
-  await page.click('.main button:has-text("Schedule")');
+  await page.click('main button:has-text("Schedule")');
   await settle();
   const fu = (await pool.query(`SELECT * FROM followups WHERE lead_id=$1`, [leadId])).rows;
   check('a follow-up is scheduled', fu.length === 1);
@@ -310,7 +315,7 @@ async function main() {
     `SELECT next_follow_up_at FROM lead_counters WHERE lead_id=$1`, [leadId])).rows[0];
   check('the next-follow-up pointer is maintained', nextFu.next_follow_up_at !== null);
 
-  await page.click('.main button:has-text("Complete")');
+  await page.click('main button:has-text("Complete")');
   await settle();
   const done = (await pool.query(
     `SELECT status FROM followups WHERE lead_id=$1`, [leadId])).rows[0];
@@ -318,7 +323,7 @@ async function main() {
 
   await go(`/leads/${leadId}?tab=tasks`);
   await page.fill('input[name=title]', 'Verify the alternate number');
-  await page.click('.main button:has-text("Add task")');
+  await page.click('main button:has-text("Add task")');
   await settle();
   check('a task can be created',
     Number((await pool.query(`SELECT count(*)::int AS n FROM tasks WHERE lead_id=$1`, [leadId])).rows[0].n) === 1);
@@ -329,7 +334,8 @@ async function main() {
     os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
   const target = options.find((o) => o !== created.assignee_id) ?? options[0];
   await page.selectOption('select[name=assigneeId]', target);
-  await page.click('.main button:has-text("Reassign")');
+  await page.selectOption('select[name=reason]', 'manager_reshuffle');
+  await page.click('main button:has-text("Reassign")');
   await settle();
   const reassigned = (await pool.query(`SELECT assignee_id, previous_assignee_id FROM leads WHERE id=$1`, [leadId])).rows[0];
   check('the lead can be reassigned', reassigned.assignee_id === target);
@@ -337,9 +343,11 @@ async function main() {
 
   /* ── admin writes ────────────────────────────────────────────── */
   await go(`/admin/scoring`);
-  const firstPoints = await page.$('input[name=points]');
+  // Each category is folded until it is opened.
+  await page.click('main details.adm-acc:not([open]) > summary');
+  const firstPoints = await page.$('details.adm-acc[open] input[name=points]');
   await firstPoints!.fill('11');
-  await page.click('.main form:has(input[name=points]) button:has-text("Save")');
+  await page.click('main details.adm-acc[open] form:has(input[name=points]) button:has-text("Save")');
   await settle();
   const audited = Number((await pool.query(
     `SELECT count(*)::int AS n FROM audit_log WHERE category='Lead Scoring' AND action='Updated'`)).rows[0].n);
@@ -347,7 +355,7 @@ async function main() {
 
   await go(`/admin/taxonomy`);
   await page.fill('input[name=name]', `Test Course ${stamp}`);
-  await page.click('.main button:has-text("Add node")');
+  await page.click('main button:has-text("Add node")');
   await settle();
   check('a taxonomy node can be added',
     Number((await pool.query(
@@ -358,7 +366,7 @@ async function main() {
   await go(`/admin/users`);
   const pausedBefore = Number((await pool.query(
     `SELECT count(*)::int AS n FROM user_org_memberships WHERE assignment_state='paused'`)).rows[0].n);
-  const pauseBtn = await page.$('.main button:has-text("Pause")');
+  const pauseBtn = await page.$('main button:has-text("Pause")');
   check('the roster offers an assignment-pause control', !!pauseBtn);
   if (pauseBtn) {
     const auditBefore = Number((await pool.query(
@@ -371,7 +379,7 @@ async function main() {
       && Number((await pool.query(
         `SELECT count(*)::int AS n FROM audit_log WHERE action='Paused Assignment'`)).rows[0].n) > auditBefore);
 
-    const resumeBtn = await page.$('.main button:has-text("Resume")');
+    const resumeBtn = await page.$('main button:has-text("Resume")');
     check('a paused member can be resumed', !!resumeBtn);
     if (resumeBtn) {
       await resumeBtn.click();
@@ -389,15 +397,15 @@ async function main() {
      one that matters: nothing was written. */
   await go(`/admin/import`);
   const importStamp = Date.now().toString().slice(-7);
-  await page.fill('.main textarea[name=csv]',
+  await page.fill('main textarea[name=csv]',
     ['first_name,last_name,email,phone',
      `Walk,Probe,walk${importStamp}@example.com,+9190${importStamp}9`].join('\n'));
-  await page.fill('.main input[name=fileName]', `e2e-${importStamp}.csv`);
+  await page.fill('main input[name=fileName]', `e2e-${importStamp}.csv`);
   for (const [field, index] of [['first_name', '0'], ['last_name', '1'], ['email', '2'], ['phone', '3']]) {
-    await page.selectOption(`.main select[name="map.${field}"]`, index);
+    await page.selectOption(`main select[name="map.${field}"]`, index);
   }
   check('the migration screen offers a column mapping', true);
-  await page.click('.main button:has-text("Run")');
+  await page.click('main button:has-text("Run")');
   await settle(900);
 
   const dry = (await pool.query(
@@ -412,7 +420,7 @@ async function main() {
 
   /* ── bulk reassign, then roll it back ───────────────────────── */
   await go(`/leads`);
-  const boxes = await page.$$('.main input[name=leadIds]');
+  const boxes = await page.$$('main input[name=leadIds]');
   check('the leads list offers a bulk selection', boxes.length > 0, `${boxes.length} checkboxes`);
   const picked: string[] = [];
   for (const b of boxes.slice(0, 3)) { await b.check(); picked.push((await b.getAttribute('value'))!); }
@@ -422,8 +430,9 @@ async function main() {
     `SELECT m.id FROM user_org_memberships m WHERE m.state='active'
       AND m.id <> ALL($1::uuid[]) LIMIT 1`,
     [ownersBefore.map((r) => r.assignee_id).filter(Boolean)])).rows[0].id;
-  await page.selectOption('.main select[name=assigneeId]', newOwner);
-  await page.click('.main button:has-text("Reassign")');
+  await page.selectOption('main select[name=assigneeId]', newOwner);
+  await page.selectOption('main select[name=reason]', 'manager_reshuffle');
+  await page.click('main button:has-text("Reassign")');
   await settle(700);
 
   const bulkMoved = Number((await pool.query(
@@ -438,7 +447,7 @@ async function main() {
     !!run && Array.isArray(run.undo_data) && run.undo_data.length === picked.length);
 
   await go(`/bulk-actions`);
-  const undo = await page.$('.main button:has-text("Undo")');
+  const undo = await page.$('main button:has-text("Undo")');
   check('the run shows a rollback control', !!undo);
   if (undo) {
     await undo.click();
@@ -456,7 +465,8 @@ async function main() {
 
   /* ── sign out ────────────────────────────────────────────────── */
   await go(`/leads`);
-  await page.click('button:has-text("Sign out")');
+  await page.click('details.avmenu > summary');
+  await page.click('button:has-text("Log out")');
   await settle();
   check('sign out returns to the login page', page.url().includes('/login'), page.url());
   await go(`/leads`);

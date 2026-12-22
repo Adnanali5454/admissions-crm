@@ -253,7 +253,7 @@ async function main() {
     if (comps.length) checkAll('every fee component is configurable', comps, (c) => fees.html.includes(c));
   }
 
-  /* ── the Edmission module list ──────────────────────────────────────────
+  /* ── the previous CRM module list ──────────────────────────────────────────
      The teardown's navigation capture is the definitive scope list: fourteen CRM
      modules and fourteen admin settings screens. A module that exists as a route
      but is not in the sidebar is a module nobody finds, which is the same defect
@@ -277,7 +277,7 @@ async function main() {
       ['System Health', '/support'],
       ['Audit Log', '/audit'],
     ];
-    checkAll('every CRM module Edmission had is in the sidebar',
+    checkAll('every CRM module is in the sidebar',
       CRM_MODULES.map(([label, href]) => `${label} → ${href}`),
       (entry) => {
         const [, href] = entry.split(' → ');
@@ -300,7 +300,7 @@ async function main() {
       ['Forms', '/admin/forms'],
       ['Integrations', '/admin/integrations'],
     ];
-    checkAll('every admin settings screen Edmission had is in the sidebar',
+    checkAll('every admin settings screen is in the sidebar',
       ADMIN_MODULES.map(([label, href]) => `${label} → ${href}`),
       (entry) => {
         const [, href] = entry.split(' → ');
@@ -309,7 +309,7 @@ async function main() {
   }
 
   /* ── the bulk-action vocabulary ─────────────────────────────────────────
-     Edmission's Bulk Action Logs screen listed eighteen actions, and the teardown
+     The previous CRM's Bulk Action Logs screen listed eighteen actions, and the teardown
      called that list "a precise scope list for our rebuild". Each one is checked
      against a control that can run it, not against a row in a table. */
   console.log('\n— the bulk-action vocabulary —');
@@ -344,7 +344,7 @@ async function main() {
       ['Snapchat Retargeting', () => source.includes('bulkRetarget')],
       ['AI Agent Call', () => source.includes('bulkAiCall')],
     ];
-    checkAll('all 18 Edmission bulk actions have a control',
+    checkAll('all 18 bulk actions have a control',
       ACTIONS.map(([n]) => n),
       (n) => (ACTIONS.find(([m]) => m === n)![1])(''));
 
@@ -411,7 +411,7 @@ async function main() {
   }
 
   /* ── the screens the first pass did not reach ────────────────────────────
-     Edmission's admin portal had more than the fourteen CRM-settings screens: a
+     The previous CRM's admin portal had more than the fourteen CRM-settings screens: a
      Student Portal section of seven, Communications of five, Forms of three, and
      data migration. Each is checked here against a control rather than a route,
      because a screen that renders and offers nothing is the same defect as one
@@ -442,7 +442,7 @@ async function main() {
       const r = await get(path);
       return { label, ok: r.status === 200 && r.html.includes(want) };
     }));
-    checkAll('every remaining Edmission admin screen has an equivalent with a control on it',
+    checkAll('every remaining admin screen has an equivalent with a control on it',
       REST.map(([l]) => l),
       (l) => results.find((r) => r.label === l)?.ok === true);
   }

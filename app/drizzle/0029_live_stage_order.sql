@@ -1,4 +1,4 @@
--- Stage and sub-stage order as edMission lists them (captured 28 Oct 2026). Applied once (marker row), so a later re-order in Admin > Stages is kept.
+-- Default stage and sub-stage order. Applied once (marker row), so a later re-order in Admin > Stages is kept.
 DO $d$ BEGIN
 IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='stage_order_live_2026_10_28') THEN
   UPDATE stages SET sort_order=0 WHERE name='Fresh Lead';
@@ -41,12 +41,12 @@ IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='stage_order_live_2026_10_2
   UPDATE stages SET sort_order=9 WHERE name='Re-Inquiry';
   UPDATE sub_stages SET sort_order=0 WHERE name='Lead Re-Inquired' AND stage_id IN (SELECT id FROM stages WHERE name='Re-Inquiry');
   UPDATE stages SET sort_order=10 WHERE name='Onboarded';
-  UPDATE sub_stages SET sort_order=0 WHERE name='UI UX October Weekday - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
-  UPDATE sub_stages SET sort_order=1 WHERE name='UI UX October Weekend - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
-  UPDATE sub_stages SET sort_order=2 WHERE name='UI UX Nov Weekday - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
-  UPDATE sub_stages SET sort_order=3 WHERE name='UI UX Nov Weekend - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
-  UPDATE sub_stages SET sort_order=4 WHERE name='UI UX Dec Weekend - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
-  UPDATE sub_stages SET sort_order=5 WHERE name='UI UX Dec Weekday - 2026' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=0 WHERE name='Batch 1 - Weekday' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=1 WHERE name='Batch 1 - Weekend' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=2 WHERE name='Batch 2 - Weekday' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=3 WHERE name='Batch 2 - Weekend' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=4 WHERE name='Batch 3 - Weekend' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
+  UPDATE sub_stages SET sort_order=5 WHERE name='Batch 3 - Weekday' AND stage_id IN (SELECT id FROM stages WHERE name='Onboarded');
   UPDATE stages SET sort_order=11 WHERE name='Lost After Registration';
   INSERT INTO edm_seed_marker (k) VALUES ('stage_order_live_2026_10_28');
 END IF; END $d$;

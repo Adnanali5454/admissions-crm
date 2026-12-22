@@ -460,6 +460,8 @@ async function main() {
   await settle();
   check('automation priority can be changed',
     Number((await one(`SELECT priority FROM automations WHERE id=$1`, [auto.id])).priority) === 345);
+  // Put it back, or every run leaves one automation fewer for the next.
+  await pool.query(`UPDATE automations SET active=$2, priority=$3 WHERE id=$1`, [auto.id, auto.active, auto.priority]);
 
   /* ───────────────────────── templates ────────────────────────── */
   console.log('\n— templates —');
@@ -533,10 +535,14 @@ async function main() {
     // actually hit them.
     await page.click(`${fuItem} form:has(input[name=days]) button`);
     await settle(1200);
-    const pushed = await one(`SELECT due_at, status FROM followups WHERE id=$1`, [calFu.id]);
+    // A reschedule closes the old row and opens a new one that points back to it, so history is kept.
+    const old = await one(`SELECT status FROM followups WHERE id=$1`, [calFu.id]);
+    const pushed = await one(`SELECT id, due_at, status FROM followups WHERE rescheduled_from_id=$1`, [calFu.id]);
     check('a follow-up can be pushed to tomorrow from the calendar',
-      new Date(pushed.due_at).getTime() > new Date(calFu.due_at).getTime(),
-      `${calFu.due_at} → ${pushed.due_at}`);
+      old.status === 'rescheduled' && pushed?.status === 'pending'
+        && new Date(pushed.due_at).getTime() > new Date(calFu.due_at).getTime(),
+      `${calFu.due_at} → ${pushed?.due_at}`);
+    const pushedItem = `.calitem:has(form input[value="${pushed.id}"])`;
 
     // A month cell shows three items and then a "+N more" link, so a pushed
     // follow-up is not reliably on the month grid. The day it now sits on is,
@@ -544,14 +550,15 @@ async function main() {
     const tomorrow = new Date(pushed.due_at);
     const dayHref = `/calendar?view=day&from=${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
     await go(dayHref);
-    check('the pushed follow-up moved to its new day', !!(await page.$(fuItem)), dayHref);
-    if (await page.$(fuItem)) {
-      await page.click(`${fuItem} form:not(:has(input[name=days])) button`);
+    check('the pushed follow-up moved to its new day', !!(await page.$(pushedItem)), dayHref);
+    if (await page.$(pushedItem)) {
+      await page.click(`${pushedItem} form:not(:has(input[name=days])) button`);
       await settle(1200);
       check('and can be marked done from the calendar',
-        (await one(`SELECT status FROM followups WHERE id=$1`, [calFu.id])).status === 'completed');
+        (await one(`SELECT status FROM followups WHERE id=$1`, [pushed.id])).status === 'completed');
     }
   }
+  await pool.query(`DELETE FROM followups WHERE rescheduled_from_id=$1`, [calFu.id]);
   await pool.query(`DELETE FROM followups WHERE id=$1`, [calFu.id]);
 
   /* ───────────────────────── raising a query ──────────────────── */
@@ -662,7 +669,7 @@ async function main() {
       check('a custom field can be set from the record',
         String(stored[optionField.id]) === pick.value, JSON.stringify(stored[optionField.id]));
       await go(`/leads/${editLead.id}`);
-      const shown = await page.textContent('.main');
+      const shown = await page.textContent('main');
       check('the record shows the label a person chose, not the stored token',
         (shown ?? '').includes(pick.label), pick.label);
     }
@@ -1268,7 +1275,7 @@ async function main() {
 
   await go('/payments');
   check('the payments screen says where each fee sits on the ladder',
-    /next: |not yet chased|reminders sent/.test(await page.locator('.main').textContent() ?? ''));
+    /next: |not yet chased|reminders sent/.test(await page.locator('main').textContent() ?? ''));
 
   await pool.query(`DELETE FROM payments WHERE id IN ($1,$2)`, [overdue.id, unreachable.id]);
   for (const t of ['lead_activities', 'lead_counters', 'lead_scores', 'automation_runs']) {
@@ -1495,7 +1502,7 @@ async function main() {
   /* ── the builder ───────────────────────────────────────────────── */
   await go('/admin/forms');
   check('the form is listed with its address and its numbers',
-    (await page.locator('.main').textContent() ?? '').includes(`/f/${formSlug}`));
+    (await page.locator('main').textContent() ?? '').includes(`/f/${formSlug}`));
 
   await go(`/admin/forms?edit=${builtForm.id}`);
   check('the builder loads the form’s chosen fields as ticked',
@@ -1503,7 +1510,7 @@ async function main() {
   check('it offers the embed snippet',
     (await page.locator('.snippet').textContent() ?? '').includes(`/f/${formSlug}`));
   check('and the submissions that came through it',
-    (await page.locator('.main').textContent() ?? '').includes('Submissions'));
+    (await page.locator('main').textContent() ?? '').includes('Submissions'));
 
   // A form must collect a way to reply. Enforced when it is built, not when someone
   // has already filled it in and gone.
@@ -1746,12 +1753,12 @@ async function main() {
               WHERE automation_id=$1 AND lead_id=$2 AND status='done'`,
       [probeAuto.id, firedLead.id]) === 1);
   check('and its run is readable back on the rule',
-    (await go(`/admin/automations?edit=${probeAuto.id}`), (await page.locator('.main').textContent() ?? ''))
+    (await go(`/admin/automations?edit=${probeAuto.id}`), (await page.locator('main').textContent() ?? ''))
       .includes('Add a tag'));
 
   /* ── the list, and what cannot be deleted ─────────────────────── */
   await go('/admin/automations');
-  check('the rule is listed', (await page.locator('.main').textContent() ?? '').includes(`Probe rule ${stamp}`));
+  check('the rule is listed', (await page.locator('main').textContent() ?? '').includes(`Probe rule ${stamp}`));
   await go(`/admin/automations?edit=${probeAuto.id}`);
   await page.click('button:has-text("Delete")');
   await settle(700);

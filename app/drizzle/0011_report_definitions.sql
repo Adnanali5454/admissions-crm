@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS report_definitions (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- Edmission had "Call Performance by Counsellor" three times and "Campaign Stage
+-- The previous CRM had "Call Performance by Counsellor" three times and "Campaign Stage
 -- Conversion" twice under near-identical names, with no dedupe. A unique name per
 -- organisation is the cheapest possible fix.
 CREATE UNIQUE INDEX IF NOT EXISTS report_definitions_name_idx

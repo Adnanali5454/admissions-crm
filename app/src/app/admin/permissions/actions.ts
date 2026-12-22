@@ -108,7 +108,7 @@ export async function addRole(formData: FormData) {
 }
 
 /**
- * Save a role the way edMission's editor does: name, description, and the ticked
+ * Save a role as the editor sends it: name, description, and the ticked
  * permissions of its catalogue. role_permissions is then derived from the ticks by
  * edm_sync_role(); the Custom extras (permissions no catalogue entry maps to) and the
  * record scope arrive as their own fields and are written after the sync.

@@ -6,7 +6,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HAVE = new Set(['first_name', 'last_name', 'email', 'phone', 'alternate_phone']);
 
 /**
- * Every active form field is a column too, as in edMission. Registered once per organization and kept in the shared registry, so the
+ * Every active form field is a column too, as in the previous CRM. Registered once per organization and kept in the shared registry, so the
  * column picker, the saved choices and the query all see the same list. The value comes from the lead's stored data by field id;
  * the id is checked to be a UUID before it is written into the expression.
  */

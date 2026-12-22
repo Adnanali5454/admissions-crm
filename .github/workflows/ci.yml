@@ -31,10 +31,8 @@ jobs:
           for f in drizzle/0000_*.sql drizzle/00[0-9][0-9]_*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=0 -f "$f" || true; done
           npm run db:seed
       - run: npm run build
-      # Gate on critical. Accepted lower-severity findings: drizzle-orm identifier escaping (we never pass untrusted identifiers),
-      # postcss inside Next (build time only), zod (transitive, not used for request validation).
       - name: Dependency audit
-        run: npm audit --omit=dev --audit-level=critical
+        run: npm audit --omit=dev --audit-level=high
   image:
     runs-on: ubuntu-latest
     steps:

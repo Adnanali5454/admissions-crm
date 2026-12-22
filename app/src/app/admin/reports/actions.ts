@@ -95,7 +95,7 @@ export async function saveReport(formData: FormData) {
   const issues = validateSpec(spec, catalogue);
   if (issues.length) bad(issues.map((i) => i.message).join(' '));
 
-  // Edmission had the same report under near-identical names three times over,
+  // The previous CRM had the same report under near-identical names three times over,
   // with no dedupe. Two reports that differ only in capitalisation are two answers
   // to the same question and somebody will quote the wrong one.
   const clash = (await pool.query(

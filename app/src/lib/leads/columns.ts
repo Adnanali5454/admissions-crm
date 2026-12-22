@@ -96,7 +96,7 @@ export const LEAD_COLUMNS: LeadColumn[] = [
   { key: 'last_note', label: 'Last Note', group: 'Calls & messages', kind: 'text',
     expr: "(SELECT left(a.body, 120) FROM lead_activities a WHERE a.lead_id=l.id AND a.type='note_added' ORDER BY a.occurred_at DESC LIMIT 1)" },
 
-  // the 2nd and 3rd enquiry, as edMission shows them
+  // the 2nd and 3rd enquiry, as the previous CRM shows them
   ...([['Secondary', 2], ['Tertiary', 3]] as const).flatMap(([name, rank]) => [
     { key: `src${rank}_source`, label: `${name} Source`, group: 'Attribution', kind: 'text' as const, expr: `(SELECT s.name FROM lead_sources ls JOIN sources s ON s.id=ls.source_id WHERE ls.lead_id=l.id AND ls.rank=${rank} ORDER BY ls.enquired_at LIMIT 1)` },
     { key: `src${rank}_channel`, label: `${name} Channel`, group: 'Attribution', kind: 'text' as const, expr: `(SELECT c2.name FROM lead_sources ls JOIN channels c2 ON c2.id=ls.channel_id WHERE ls.lead_id=l.id AND ls.rank=${rank} ORDER BY ls.enquired_at LIMIT 1)` },

@@ -11,6 +11,7 @@ set -eu
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP="$ROOT/app"
+. "$ROOT/local-secrets.sh"
 AGENTS="$HOME/Library/LaunchAgents"
 LOGS="$HOME/Library/Logs/crm"
 WEB=com.local.crm.web
@@ -18,8 +19,6 @@ WORKER=com.local.crm.worker
 NODE=${NODE:-/usr/local/bin/node}
 PORT=${PORT:-3200}
 DATABASE_URL=${DATABASE_URL:-postgres://crm:crm@127.0.0.1:5432/crm}
-SESSION_SECRET=${SESSION_SECRET:-local-dev-secret-change-me}
-CREDENTIALS_KEY=${CREDENTIALS_KEY:-local-dev-credentials-key-change-me}
 APP_URL=${APP_URL:-http://127.0.0.1:$PORT}
 UID_=$(id -u)
 
@@ -74,6 +73,7 @@ plist() { # label, working dir, log name, then the program arguments
     echo "<key>StandardErrorPath</key><string>$LOGS/$log.log</string>"
     echo '</dict></plist>'
   } > "$AGENTS/$label.plist"
+  chmod 600 "$AGENTS/$label.plist"   # it holds the secrets
 }
 
 plist "$WEB" "$APP/.next/standalone" web "$NODE" server.js

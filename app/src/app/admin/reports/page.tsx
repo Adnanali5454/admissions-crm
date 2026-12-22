@@ -1,7 +1,7 @@
 /**
  * Report definitions.
  *
- * Edmission had 25 saved reports, a natural-language authoring flow, and three
+ * The previous CRM had 25 saved reports, a natural-language authoring flow, and three
  * copies of "Call Performance by Counsellor". The good ideas are kept — the
  * English question stored beside the query, column semantics, drill-down,
  * explicit sharing, a draft state — and the two failures are not.

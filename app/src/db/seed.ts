@@ -1,6 +1,6 @@
 /**
- * Seeds a fresh database with the tenant's real operating configuration,
- * captured during the teardown and corrected per the findings register.
+ * Seeds a fresh database with the starting configuration
+ * from reference-data.ts.
  *
  *   npm run db:push && npm run db:seed
  */

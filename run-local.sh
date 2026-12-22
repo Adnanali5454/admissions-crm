@@ -7,13 +7,11 @@
 set -u
 
 cd "$(dirname "$0")/app" || exit 1
+# SESSION_SECRET and CREDENTIALS_KEY: created on the first run and kept in .local-secrets
+. ../local-secrets.sh
 export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
 export PORT=${PORT:-3200}
 export DATABASE_URL=${DATABASE_URL:-postgres://crm:crm@127.0.0.1:5432/crm}
-export SESSION_SECRET=${SESSION_SECRET:-local-dev-secret-change-me}
-# Encrypts integration credentials at rest. Separate from the session secret so that
-# rotating one does not orphan the other.
-export CREDENTIALS_KEY=${CREDENTIALS_KEY:-local-dev-credentials-key-change-me}
 export APP_URL=${APP_URL:-http://127.0.0.1:$PORT}
 export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 # This machine has NODE_ENV=production and npm's `omit=dev` set globally, which makes

@@ -7,12 +7,12 @@
  */
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { pool } from '@/db/client';
+import { sessionSecret as secret } from '@/lib/auth/secret';
 import { NotConfigured, sendEmail } from '@/lib/integrations/send';
 
 export const OTP_TTL_MIN = 10;
 const MAX_TRIES = 5;
 const COOLDOWN_S = 30;
-const secret = () => process.env.SESSION_SECRET ?? 'dev-secret-change-me';
 const hashCode = (email: string, code: string) =>
   createHmac('sha256', secret()).update(`otp:${email}:${code}`).digest('hex');
 

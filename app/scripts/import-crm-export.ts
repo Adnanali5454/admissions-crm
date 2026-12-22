@@ -1,8 +1,8 @@
 /**
- * Load an edMission lead export (CSV) with the same planner and executor the Admin > Import screen uses.
+ * Load a lead export from another CRM (CSV) with the same planner and executor the Admin > Import screen uses.
  *
- *   npx tsx scripts/import-edmission.ts <file.csv>            dry run: writes nothing, prints the plan
- *   npx tsx scripts/import-edmission.ts <file.csv> --commit   writes the leads
+ *   npx tsx scripts/import-crm-export.ts <file.csv>            dry run: writes nothing, prints the plan
+ *   npx tsx scripts/import-crm-export.ts <file.csv> --commit   writes the leads
  *
  * The screen takes the file pasted into a box, which is not workable for a file of tens of thousands of
  * rows. This reads it from disk instead. The file stays where it is: nothing here copies or logs a lead.
@@ -46,7 +46,7 @@ async function loadMaps(orgId: string): Promise<ValueMaps> {
 async function main() {
   const file = process.argv[2];
   const commit = process.argv.includes('--commit');
-  if (!file || file.startsWith('--')) throw new Error('Usage: npx tsx scripts/import-edmission.ts <file.csv> [--commit]');
+  if (!file || file.startsWith('--')) throw new Error('Usage: npx tsx scripts/import-crm-export.ts <file.csv> [--commit]');
   const csv = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
   const header = csv.slice(0, csv.indexOf('\n')).replace(/\r$/, '').split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
   const mapping: Record<string, string> = {};
@@ -69,7 +69,7 @@ async function main() {
   const opts: MigrationOptions = {
     fileName: path.basename(file), mapping, dedupeOn: 'phone', onDuplicate: 'skip',
     journeyId: journey.id, stageId: null, channelGroupId: null, campaign: null, assignMode: 'none', assignTo: null,
-    dryRun: !commit, sourceSystem: 'edmission_export', sourceOffsetMinutes: 330,
+    dryRun: !commit, sourceSystem: 'crm_export', sourceOffsetMinutes: 330,
   };
   opts.maps = await loadMaps(org.id);
 
@@ -117,7 +117,7 @@ async function main() {
     if (r.values.stage) byStage[r.values.stage] = (byStage[r.values.stage] ?? 0) + 1;
     if (r.values.owner) byOwner[r.values.owner] = (byOwner[r.values.owner] ?? 0) + 1;
   }
-  await pool.query(`UPDATE migration_runs SET reconciliation=$2::jsonb, source_system='edmission_export', source_timezone='UTC+5.5' WHERE id=$1`,
+  await pool.query(`UPDATE migration_runs SET reconciliation=$2::jsonb, source_system='crm_export', source_timezone='UTC+5.5' WHERE id=$1`,
     [runId, JSON.stringify({
       rowsInFile: built.counts.total,
       accountedFor: built.counts.create + built.counts.update + built.counts.reenquiry + built.counts.skip + built.counts.error,
@@ -127,7 +127,7 @@ async function main() {
   await pool.query(
     `INSERT INTO audit_log (organization_id, category, action, entity_id, actor_id, changes, reason)
      VALUES ($1,'Bulk Action','Created',$2,$3,$4::jsonb,$5)`,
-    [org.id, runId, actor.id, JSON.stringify([{ field: 'rows', to: built.counts.total }]), `edMission export committed: ${built.counts.create} created`]);
+    [org.id, runId, actor.id, JSON.stringify([{ field: 'rows', to: built.counts.total }]), `CRM export committed: ${built.counts.create} created`]);
   console.log('run id', runId);
   await pool.end();
 }

@@ -1,11 +1,9 @@
 /**
- * Reference data captured from the live system during the teardown.
+ * Starting configuration for a new installation: an example admissions pipeline
+ * with loss reasons, form fields, sources, courses and roles. Everything here can
+ * be changed in the admin screens.
  *
- * This is the tenant's real operating configuration — the pipeline they actually
- * run, the loss reasons they actually record, the fields they actually collect —
- * carried over so the rebuild starts from reality rather than from a blank demo.
- *
- * Corrections applied, each traceable to docs/00-overview/findings.md:
+ * Choices worth knowing:
  *  - Loss sub-stages are classified (contactability / qualification / genuine /
  *    competitive) so the 13 reasons can finally be analysed as three problems.
  *  - Uncontactable sub-stages set suppressesContact, which stops the 676-call
@@ -280,7 +278,7 @@ export const TAXONOMY = {
 };
 
 /**
- * Scoring catalogue, split into fit and engagement (finding B2).
+ * Scoring catalogue, split into fit and engagement .
  * The old model put 42% of the maximum score on source alone — an attribute known
  * before the lead does anything — and called the result a behavioural score.
  */
@@ -305,8 +303,8 @@ export const SCORING_RULES = [
   { activityKey: 'meeting_completed', category: 'Meetings', dimension: 'engagement', label: 'Meeting completed', points: 20, recurrence: 'every_time', support: 'tracked', enabled: true },
   { activityKey: 'applicant_raised_query', category: 'Engagement', dimension: 'engagement', label: 'Applicant raised a query', points: 8, recurrence: 'every_time', support: 'tracked', enabled: true },
   { activityKey: 'lead_reenquiry', category: 'Engagement', dimension: 'engagement', label: 'Lead re-enquired', points: 20, recurrence: 'every_time', support: 'tracked', enabled: true },
-  // Application signals are the strongest predictors of enrolment. The old tenant
-  // had all seven of these configured to zero.
+  // Application signals are the strongest predictors of enrolment. Many CRMs
+  // leave all of these at zero.
   { activityKey: 'application_started', category: 'Application', dimension: 'engagement', label: 'Application started', points: 25, recurrence: 'first_time_only', support: 'tracked', enabled: true },
   { activityKey: 'application_submitted', category: 'Application', dimension: 'engagement', label: 'Application submitted', points: 40, recurrence: 'first_time_only', support: 'tracked', enabled: true },
   { activityKey: 'application_fee_paid', category: 'Application', dimension: 'engagement', label: 'Application fee paid', points: 60, recurrence: 'first_time_only', support: 'tracked', enabled: true },

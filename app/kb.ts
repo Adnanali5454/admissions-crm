@@ -166,7 +166,7 @@ async function main() {
     check('a stage name over 60 characters is refused', !!(await stageNameProblem(org, 'S'.repeat(61), null)));
     check('a new stage name is accepted', (await stageNameProblem(org, `KBProbe stage ${Date.now()}`, null)) === null);
     check('a sub-stage name is unique within its own stage only',
-      !!(await subStageNameProblem(onb.id, 'ui ux october weekday - 2026', null))
+      !!(await subStageNameProblem(onb.id, 'batch 1 - weekday', null))
       && (await subStageNameProblem(onb.id, 'Wrong Number', null)) === null);
     const stranger = await changeStage({ organizationId: randomUUID(), leadId: lp, stageId: onb.id, actorId: a.memId });
     check('another organization cannot move this lead', !stranger.ok);
@@ -316,15 +316,15 @@ async function main() {
   ].join('\n');
   const mapping = { first_name: '0', phone: '1', stage: '2', sub_stage: '3', owner: '4', created_at: '5', medium: '6', external_id: '7', reenquiry: '8' };
   const maps = { stage: new Map([[`${neg.name}|${sub.name}`.toLowerCase(), { stageId: neg.id, subStageId: sub.id }]]), owner: new Map([['probe person', a.memId]]), source: new Map<string, string>(), medium: new Map<string, string>() };
-  const opts = { fileName: 'kb.csv', mapping, dedupeOn: 'phone' as const, onDuplicate: 'skip' as const, journeyId: journey, stageId: stage, channelGroupId: null, campaign: null, assignMode: 'none' as const, assignTo: null, dryRun: true, sourceSystem: 'edmission_export', maps };
+  const opts = { fileName: 'kb.csv', mapping, dedupeOn: 'phone' as const, onDuplicate: 'skip' as const, journeyId: journey, stageId: stage, channelGroupId: null, campaign: null, assignMode: 'none' as const, assignTo: null, dryRun: true, sourceSystem: 'crm_export', maps };
   const built = plan(csvText, opts, () => null);
   check('an unmapped stage is held back, named, and not guessed', built.unmapped.stage.includes('Nonexistent Stage / X') && built.rows[1].action === 'error');
   check('Excel-damaged phone numbers are refused with a reason', built.rows[2].action === 'error' && /Excel/.test(built.rows[2].reason ?? ''));
   check('"Unknown" medium is treated as blank, and the IST date is read', built.rows[0].action === 'create' && built.rows[0].extra?.createdAt === '2026-10-13T13:12:55.000Z');
   await execute(org, a.memId, { ...opts, dryRun: false }, built);
   const mig = (await pool.query(`SELECT * FROM leads WHERE first_name='KBProbe M1' AND organization_id=$1`, [org])).rows[0];
-  check('an imported lead is marked as an import, never counted as new', mig.creation_source === 'import_edmission' && mig.is_reenquiry === true);
-  check('the old stage, owner and id are kept', mig.legacy.stage === 'Negative' && mig.legacy.owner === 'Probe Person' && mig.external_ids.edmission_lead_id === 'uuid-1');
+  check('an imported lead is marked as an import, never counted as new', mig.creation_source === 'import_crm' && mig.is_reenquiry === true);
+  check('the old stage, owner and id are kept', mig.legacy.stage === 'Negative' && mig.legacy.owner === 'Probe Person' && mig.external_ids.legacy_lead_id === 'uuid-1');
   check('the owner is mapped and an ownership span records "import"', mig.assignee_id === a.memId && Number((await pool.query(`SELECT count(*)::int n FROM ownership_spans WHERE lead_id=$1 AND reason='bulk_import'`, [mig.id])).rows[0].n) === 1);
   const mhist = (await pool.query(`SELECT body FROM lead_activities WHERE lead_id=$1 AND origin='import'`, [mig.id])).rows;
   check('history says "imported, no actor"', mhist.length >= 2 && mhist.every((r) => /no actor/i.test(r.body)));

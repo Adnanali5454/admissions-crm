@@ -1,4 +1,4 @@
--- Two form fields of ours that edMission does not have and that hold no data. Hidden, not deleted. Applied once (marker row).
+-- Two default form fields that hold no data. Hidden, not deleted. Applied once (marker row).
 DO $d$ BEGIN
 IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='hide_non_live_fields_2026_10_28') THEN
   UPDATE fields f SET active=false

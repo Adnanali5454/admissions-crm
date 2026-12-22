@@ -1,7 +1,7 @@
--- Lead score rules as edMission has them (captured 28 Oct 2026): points per event, per stage entered and per source.
+-- Default lead score rules: points per event, per stage entered and per source.
 -- Applied once (marker row); later edits in Admin > Lead score are not overwritten on restart.
 -- Source and stage rules are scored by recordActivity: a stage change by the stage entered, lead creation by its primary source.
--- Rules our earlier design added that edMission does not have are kept but switched off.
+-- Rules our earlier design added are kept but switched off.
 DO $d$ BEGIN
 IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='scoring_live_2026_10_28') THEN
   INSERT INTO scoring_rules (organization_id, activity_key, category, dimension, label, points, recurrence, support, enabled)
@@ -45,7 +45,7 @@ IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='scoring_live_2026_10_28') 
   ('query_closed','Other','engagement','Query closed with feedback',0,'every_time','tracked',true),
   ('meeting_completed','Other','engagement','Meeting completed',5,'every_time','tracked',true),
   ('source_whatsapp','Source','fit','WhatsApp',0,'first_time_only','tracked',true),
-  ('source_mentorbeep','Source','fit','MentorHub',0,'first_time_only','tracked',true),
+  ('source_mentorhub','Source','fit','MentorHub',0,'first_time_only','tracked',true),
   ('source_webinar_registered','Source','fit','Webinar Registered',0,'first_time_only','tracked',true),
   ('source_webinar_qualified','Source','fit','Webinar Qualified',0,'first_time_only','tracked',true),
   ('source_meta','Source','fit','Meta',10,'first_time_only','tracked',true),
@@ -62,18 +62,13 @@ IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='scoring_live_2026_10_28') 
   ('source_indeed','Source','fit','Indeed',0,'first_time_only','tracked',true),
   ('source_bulk_upload','Source','fit','Bulk Upload',0,'first_time_only','tracked',true),
   ('source_college_dekho','Source','fit','College Dekho',0,'first_time_only','tracked',true),
-  ('source_twigz','Source','fit','Twigz',0,'first_time_only','tracked',true),
   ('source_collegedunia','Source','fit','CollegeDunia',0,'first_time_only','tracked',true),
   ('source_add_lead_form','Source','fit','Add Lead Form',20,'first_time_only','tracked',true),
-  ('source_glad_owl','Source','fit','Glad Owl',0,'first_time_only','tracked',true),
-  ('source_srv_media','Source','fit','SRV Media',0,'first_time_only','tracked',true),
   ('source_kollege_apply','Source','fit','Kollege Apply',0,'first_time_only','tracked',true),
   ('source_zollege','Source','fit','Zollege',0,'first_time_only','tracked',true),
-  ('source_digital_performance','Source','fit','Digital Performance',0,'first_time_only','tracked',true),
   ('source_collegewollege','Source','fit','Collegewollege',0,'first_time_only','tracked',true),
   ('source_shiksha','Source','fit','Shiksha',0,'first_time_only','tracked',true),
   ('source_google','Source','fit','Google',20,'first_time_only','tracked',true),
-  ('source_ui_ux_advanced_certification_program','Source','fit','UI/UX Advanced Certification Program',0,'first_time_only','tracked',true),
   ('lead_reenquiry','Re-enquiry','engagement','Lead re-enquired',10,'every_time','tracked',true)
   ) AS v(k,c,d,l,p,rec,sup,en)
   ON CONFLICT (organization_id, activity_key) DO UPDATE SET category=EXCLUDED.category, label=EXCLUDED.label, points=EXCLUDED.points, enabled=true;

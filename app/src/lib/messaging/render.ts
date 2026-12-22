@@ -62,7 +62,7 @@ export function render(
     stage: ctx.stage, sub_stage: ctx.sub_stage,
     counsellor: ctx.counsellor, counsellor_first_name: ctx.counsellor_first_name,
     org_name: ctx.org_name, organization: ctx.org_name, course: ctx.course,
-    // The names edMission templates use, so a template copied from there resolves unchanged.
+    // The names the previous CRM templates use, so a template copied from there resolves unchanged.
     'lead.first_name': ctx.first_name, 'lead.last_name': ctx.last_name, 'lead.email': ctx.email,
     'lead.taxonomy.Course': ctx.course,
     'user.first_name': ctx.counsellor_first_name, 'lead.user.first_name': ctx.counsellor_first_name,

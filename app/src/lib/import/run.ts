@@ -41,7 +41,7 @@ export interface ValueMaps {
 }
 
 export interface MigrationOptions {
-  /** edmission_export | extraedge_history | other | manual_csv — stamped as creation_source so imports never count as new. */
+  /** crm_export | extraedge_history | other | manual_csv — stamped as creation_source so imports never count as new. */
   sourceSystem?: string;
   /** Offset of the timestamps in the file, minutes east of UTC (IST = 330). */
   sourceOffsetMinutes?: number;
@@ -302,7 +302,7 @@ export async function execute(
         }
         if (r.values.created_at && x.dateUnreadable) legacy.created_at_raw = r.values.created_at;
         const external: Record<string, string> = {};
-        if (r.values.external_id) external[sys === 'extraedge_history' ? 'extraedge_id' : 'edmission_lead_id'] = r.values.external_id;
+        if (r.values.external_id) external[sys === 'extraedge_history' ? 'extraedge_id' : 'legacy_lead_id'] = r.values.external_id;
         const phone = x.phone ?? (r.values.phone || null);
         const lead = (await pool.query(
           `INSERT INTO leads (organization_id, reference, journey_id, stage_id, sub_stage_id,
@@ -320,7 +320,7 @@ export async function execute(
            group?.channel_id ?? null, x.sourceId ?? group?.source_id ?? null, x.mediumId ?? null,
            nullIfUnknown(r.values.campaign) || opts.campaign, owner,
            JSON.stringify(r.custom), x.createdAt ?? null,
-           parseBool(r.values.reenquiry), sys === 'edmission_export' ? 'import_edmission' : sys === 'extraedge_history' ? 'import_extraedge' : 'import_other',
+           parseBool(r.values.reenquiry), sys === 'crm_export' ? 'import_crm' : sys === 'extraedge_history' ? 'import_extraedge' : 'import_other',
            x.leadType ?? 'learner_prospect', x.isTest ?? false, JSON.stringify(external), JSON.stringify(legacy),
            x.lastAssignmentAt ?? null])).rows[0];
         createdIds.push(lead.id as string);

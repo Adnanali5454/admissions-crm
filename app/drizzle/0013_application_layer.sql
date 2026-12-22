@@ -1,7 +1,7 @@
 -- The application layer: forms, expiry, reference numbering, and the re-open
 -- mechanism — plus the applicant-facing portal.
 --
--- Edmission spread this across seven admin screens and at least four endpoints,
+-- The previous CRM spread this across seven admin screens and at least four endpoints,
 -- with a separate field registry for applications from the one the CRM uses. Two
 -- registries for one concept drift, and the teardown found them already drifting:
 -- snake_case group names on one side, Title Case on the other, and requiredness
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS application_forms (
   slug text NOT NULL,
   name text NOT NULL,
   description text,
-  -- Pages, in order. Edmission's builder calls them "boards".
+  -- Pages, in order. The previous CRM's builder calls them "boards".
   pages jsonb NOT NULL DEFAULT '[]'::jsonb,
   -- Which taxonomy nodes this form accepts applications for. Empty means all.
   applies_to_node_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -38,7 +38,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS application_forms_slug_idx ON application_form
 CREATE INDEX IF NOT EXISTS application_forms_org_idx ON application_forms (organization_id);
 
 -- Per-course admissions-cycle settings: when applications close, and the fee.
--- Edmission had expiry on one screen, application fee on a second and course fee
+-- The previous CRM had expiry on one screen, application fee on a second and course fee
 -- on a third; they are one row here because they are one decision per course.
 CREATE TABLE IF NOT EXISTS application_cycles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -55,7 +55,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS application_cycles_node_idx
 
 -- Every scoped re-open, with who did it and why.
 --
--- The mechanism Edmission built here is genuinely good and worth copying exactly:
+-- The mechanism the previous CRM built here is genuinely good and worth copying exactly:
 -- a submitted application locks, and a narrow unlock is granted for specific
 -- fields across a specific cohort — "the board changed its mark-sheet format and
 -- 300 applicants need to re-enter one field". What it needs on top is the record

@@ -150,7 +150,7 @@ const QUICK: { label: string; href: string; permission: string; hint?: string }[
 ];
 
 /**
- * The desktop rail: edMission's sixteen icon destinations, in its order, so the team finds each one where it was.
+ * The desktop rail: sixteen icon destinations in a fixed order.
  * Everything else (setup, duplicates, finance cases...) stays reachable through search (the first icon) and the
  * phone menu. Where a destination has no page of the same name here, the nearest equivalent is linked and noted.
  */

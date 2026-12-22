@@ -1,5 +1,5 @@
--- edMission permission catalogue (27 groups, 84 internal permissions + 8 publisher), captured live 28 Oct 2026.
--- Each entry maps onto the permissions the app enforces (maps_to); role grants are stored in edMission's own terms
+-- Permission catalogue (27 groups, 84 internal permissions + 8 publisher).
+-- Each entry maps onto the permissions the app enforces (maps_to); role grants are stored in the catalogue's own terms
 -- and role_permissions is derived from them by edm_sync_role(). Permissions that no entry maps to (pii.export,
 -- consent.manage, erasure.manage ...) are Custom extras and are never touched by the sync.
 CREATE TABLE IF NOT EXISTS edm_permissions (

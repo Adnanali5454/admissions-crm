@@ -100,7 +100,7 @@ export async function recordActivity(input: RecordActivityInput): Promise<Record
 
     const rules = await loadScoringRules(input.organizationId, client);
     const state = await loadScoreState(input.leadId, input.organizationId, now, client);
-    // edMission scores the stage a lead enters and the source it came from, not "a stage changed" or "a lead was created".
+    // The previous CRM scores the stage a lead enters and the source it came from, not "a stage changed" or "a lead was created".
     let key = scoringKey;
     if (!input.scoringKey) {
       const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
