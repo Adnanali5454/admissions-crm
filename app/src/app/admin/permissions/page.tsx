@@ -10,7 +10,7 @@ import { saveEdmRole, duplicateRole, addRole } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-/** edMission calls these roles by their longer names; the short ones are what the code keys on. */
+/** The longer names shown on screen; the short ones are what the code keys on. */
 const SHOWN_AS: Record<string, string> = { Manager: 'Manager Role', Counsellor: 'Counselor Role' };
 const shown = (name: string) => SHOWN_AS[name] ?? name;
 
@@ -155,7 +155,7 @@ export default async function PermissionsPage({ searchParams }: {
               {extras.length ? (
                 <fieldset className="adm-pgroup" style={{ marginTop: 6 }}>
                   <legend><span>Custom extras</span><span className="hash">{extras.filter((x) => granted.has(`${editing.id}|${x.id}`)).length}</span></legend>
-                  <p className="muted" style={{ fontSize: 12, margin: '0 0 6px' }}>Controls edMission does not have: privacy, consent, erasure, duplicates, finance and exports.</p>
+                  <p className="muted" style={{ fontSize: 12, margin: '0 0 6px' }}>More controls: privacy, consent, erasure, duplicates, finance and exports.</p>
                   {extras.map((x) => (
                     <label className="adm-pitem" key={x.id}>
                       <input type="checkbox" name="extra" value={x.id} defaultChecked={granted.has(`${editing.id}|${x.id}`)} />

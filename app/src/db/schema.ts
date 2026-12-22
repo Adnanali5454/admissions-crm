@@ -1,9 +1,6 @@
 /**
  * Admissions CRM — relational schema.
  *
- * Derived from the teardown in ../../docs/30-data-model/00-discovered-schema.md,
- * corrected per ../../docs/00-overview/findings.md.
- *
  * Deliberate departures from the system we replaced:
  *  - Postgres only. No Mongo + ClickHouse pair and no sync pipeline (finding B6).
  *  - Custom field values are keyed by immutable field ID, never by a renameable slug,
@@ -377,7 +374,7 @@ export const leads = pgTable('leads', {
   lastCallAt: timestamp('last_call_at', { withTimezone: true }),
   nextFollowUpAt: timestamp('next_follow_up_at', { withTimezone: true }),
   ownerSince: timestamp('owner_since', { withTimezone: true }),
-  /** edmission_lead_id, receiver_id, extraedge_id … */
+  /** legacy_lead_id, receiver_id, extraedge_id … */
   externalIds: jsonb('external_ids').$type<Record<string, string>>().notNull().default({}),
   /** Original values from a migrated source: stage, sub-stage, owner name, updated-at. */
   legacy: jsonb('legacy').$type<Record<string, unknown>>().notNull().default({}),

@@ -77,7 +77,7 @@ export async function rescheduleFollowup(i: {
 }
 
 /**
- * Whether a person may schedule a follow-up for this moment. A date in the past is an instantly overdue task (edMission's own form
+ * Whether a person may schedule a follow-up for this moment. A date in the past is an instantly overdue task (the previous CRM's own form
  * disables past dates), and a date years away is a typo that hides the lead from every "due soon" view. System automations do not
  * pass through this: they may legitimately schedule "now".
  */

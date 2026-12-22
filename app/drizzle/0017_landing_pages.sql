@@ -1,6 +1,6 @@
 -- Landing pages, custom domains, and the QR codes a form is shared by.
 --
--- Edmission had a two-tier template model — vendor templates published globally,
+-- The previous CRM had a two-tier template model — vendor templates published globally,
 -- tenant templates on top — plus custom domains per organisation. Both are worth
 -- copying: the first because most tenants want a page that already works rather
 -- than a blank canvas, and the second because a campaign page on the vendor's

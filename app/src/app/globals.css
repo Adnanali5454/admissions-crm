@@ -1679,7 +1679,7 @@ input:-webkit-autofill:focus {
   .adm .linkbtn { min-height: 40px; min-width: 40px; }
 }
 
-/* Role editor (edMission layout): one fieldset per permission group */
+/* Role editor : one fieldset per permission group */
 .adm-pgroup { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px 10px; margin: 0 0 12px; min-width: 0; }
 .adm-pgroup legend { padding: 0 6px; font-weight: 600; font-size: 13px; display: flex; gap: 8px; align-items: center; }
 .adm-pitem { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 13px; cursor: pointer; }
@@ -1693,7 +1693,7 @@ input:-webkit-autofill:focus {
 .login-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; }
 .login-links button { background: none; border: 0; padding: 0; color: var(--accent, #3b6fb6); cursor: pointer; font: inherit; }
 
-/* ── CRM frame as edMission has it: a 62px icon rail and a plain title bar ───────────────────────────
+/* ── CRM frame: a 62px icon rail and a plain title bar ───────────────────────────
    Measured from the live app: rail 62px wide, white, 2px grey right border; title bar 61px, white;
    sixteen 45x43px icon buttons, 19px icons, 6px radius, light grey when active, red count badges.
    Phones keep the labelled menu below (the .side drawer); the rail is desktop only. */

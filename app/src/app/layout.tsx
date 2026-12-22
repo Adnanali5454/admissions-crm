@@ -29,7 +29,7 @@ export const viewport = {
  * It is deliberately not a cookie: reading one on the server would make every
  * route in the product dynamic in order to answer a question about colour.
  */
-// Light unless the person has chosen dark (edMission's own look is light).
+// Light unless the person has chosen dark.
 const THEME_BOOT = `try{if(localStorage.getItem('crm-theme')!=='dark')document.documentElement.setAttribute('data-theme','light')}catch(e){document.documentElement.setAttribute('data-theme','light')}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {

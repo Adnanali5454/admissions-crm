@@ -1,6 +1,6 @@
 -- Starter report definitions.
 --
--- Edmission carried 25 saved reports, and the teardown's read on them is worth
+-- The previous CRM carried 25 saved reports, and the teardown's read on them is worth
 -- repeating: 17 of the 25 measured counsellor activity and call volume, and only
 -- a handful measured source quality or funnel conversion. That is a call-centre
 -- measurement culture — heavy on activity, light on outcome.

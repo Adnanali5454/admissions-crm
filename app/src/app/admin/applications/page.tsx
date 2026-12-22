@@ -1,7 +1,7 @@
 /**
  * The application layer, on one screen.
  *
- * Edmission spread this across seven: application forms, application fields,
+ * The previous CRM spread this across seven: application forms, application fields,
  * application payment, course fee, application setup, editable fields and portal
  * setup. They are six tabs here rather than seven routes, because they are one
  * subject — what an applicant fills in, what it costs, when it closes, and what

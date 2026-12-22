@@ -64,7 +64,7 @@ function readOptions(formData: FormData): MigrationOptions {
     campaign: String(formData.get('campaign') ?? '').trim() || null,
     assignMode, assignTo: id('assignTo'),
     dryRun: formData.get('commit') !== 'on',
-    sourceSystem: ['edmission_export', 'extraedge_history', 'other', 'manual_csv'].includes(String(formData.get('sourceSystem'))) ? String(formData.get('sourceSystem')) : 'manual_csv',
+    sourceSystem: ['crm_export', 'extraedge_history', 'other', 'manual_csv'].includes(String(formData.get('sourceSystem'))) ? String(formData.get('sourceSystem')) : 'manual_csv',
     sourceOffsetMinutes: Number(formData.get('sourceOffset') ?? 330) || 330,
   };
 }

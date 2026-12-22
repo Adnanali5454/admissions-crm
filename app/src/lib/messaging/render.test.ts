@@ -130,7 +130,7 @@ test('used lists the namespaced reference so it can be stamped', () => {
   assert.ok(r.used.includes('vars.A'));
 });
 
-test('edMission merge tags resolve as written', () => {
+test('the previous CRM merge tags resolve as written', () => {
   const r = render({ body: 'Hi {{lead.first_name}}, {{user.first_name}} ({{user.email}}, {{user.phone.number}}) on {{lead.taxonomy.Course}}' },
     ctx({ counsellor_email: 'cara@x.in', counsellor_phone: '+919800000011' }));
   assert.equal(r.body, 'Hi Priya, Cara (cara@x.in, +919800000011) on UX Design');

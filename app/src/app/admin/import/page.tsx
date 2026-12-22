@@ -212,7 +212,7 @@ export default async function ImportPage({ searchParams }: {
             <label style={{ flex: 1 }}>Where it came from
               <select name="sourceSystem" defaultValue="manual_csv">
                 <option value="manual_csv">a CSV someone prepared</option>
-                <option value="edmission_export">edMission export</option>
+                <option value="crm_export">another CRM's export</option>
                 <option value="extraedge_history">ExtraaEdge history</option>
                 <option value="other">another system</option>
               </select>

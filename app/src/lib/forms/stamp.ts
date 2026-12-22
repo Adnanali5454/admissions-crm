@@ -8,7 +8,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  * signed, or a script simply posts one from an hour ago — and it is only ever used to
  * decide whether a submission looks automated, never to authorise anything.
  */
-const KEY = () => process.env.SESSION_SECRET ?? 'development-only-form-stamp-key';
+import { sessionSecret as KEY } from '@/lib/auth/secret';
 
 export function makeStamp(now: number = Date.now()): string {
   const value = String(now);

@@ -1,7 +1,7 @@
 /**
  * Report charts.
  *
- * Inline SVG, no charting library. Four shapes cover every chart type Edmission's
+ * Inline SVG, no charting library. Four shapes cover every chart type the previous CRM's
  * 25 reports used — and 21 of those 25 rendered as a plain table anyway, so the
  * table is the default and a chart has to earn its place.
  *

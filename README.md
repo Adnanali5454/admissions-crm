@@ -205,7 +205,8 @@ npm run worker                    # second terminal
 
 Sign-in is by a one-time code sent by email; there are no passwords. Locally, set `OTP_DEV_ECHO=true` to print codes to
 the server log (ignored on any `https://` deployment). On macOS, `./run-local.sh` does all of the above in one step and
-`./verify-local.sh` checks it.
+`./verify-local.sh` checks it. It creates random local secrets once, in `.local-secrets`
+(git-ignored). The app refuses to start a session without `SESSION_SECRET`, so set one everywhere else.
 
 ## Production deployment
 

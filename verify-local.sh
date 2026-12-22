@@ -4,11 +4,10 @@ set -u
 cd "$(dirname "$0")/app" || exit 1
 export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH
 export DATABASE_URL=postgres://crm:crm@127.0.0.1:5432/crm
-export SESSION_SECRET=local-dev-secret-change-me
-# The same key run-local.sh starts the server with. Without it the suites derive a
+# The same keys run-local.sh starts the server with. Without them the suites derive a
 # different key from SESSION_SECRET, so a credential this script writes cannot be
 # decrypted by the server it is testing — which looks exactly like a broken feature.
-export CREDENTIALS_KEY=${CREDENTIALS_KEY:-local-dev-credentials-key-change-me}
+. ../local-secrets.sh
 export BASE=http://127.0.0.1:${PORT:-3200}
 
 # The browser suites need a real Chromium. Playwright's own download is skipped on this

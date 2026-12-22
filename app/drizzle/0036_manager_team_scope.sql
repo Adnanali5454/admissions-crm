@@ -1,4 +1,4 @@
--- edMission shows a Manager the leads of their own groups, not the whole organisation. Applied once (marker row), so a later edit in Admin > Roles is kept.
+-- A Manager sees the leads of their own groups, not the whole organisation. Applied once (marker row), so a later edit in Admin > Roles is kept.
 DO $d$ BEGIN
 IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='manager_team_scope_2026_10_28') THEN
   UPDATE role_permissions rp SET scope='team' FROM roles r

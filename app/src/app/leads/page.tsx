@@ -459,7 +459,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                       </option>
                     ))}
                   </select>
-                  <select name="reason" aria-label="Reason" defaultValue="" required>
+                  {/* Not `required`: this form is shared by every bulk action, and the browser would then refuse
+                      Move, Re-churn, Send, Set and Export until a reassignment reason was picked. bulkReassign
+                      checks the reason on the server. */}
+                  <select name="reason" aria-label="Reason" defaultValue="">
                     <option value="" disabled>Why?</option>
                     {OWNERSHIP_REASONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
                   </select>

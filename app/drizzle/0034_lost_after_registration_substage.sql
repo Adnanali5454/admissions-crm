@@ -1,4 +1,4 @@
--- edMission keeps "Lost After Registration" as a sub-stage of Converted, not as a stage of its own.
+-- "Lost After Registration" is a sub-stage of Converted, not as a stage of its own.
 -- Applied once (marker row). The separate stage is hidden rather than deleted, and only when no lead sits in it.
 DO $d$ BEGIN
 IF NOT EXISTS (SELECT 1 FROM edm_seed_marker WHERE k='lost_after_registration_substage_2026_10_28') THEN

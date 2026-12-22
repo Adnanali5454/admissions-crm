@@ -3,10 +3,10 @@ import { cookies, headers } from 'next/headers';
 import { and, eq, gt } from 'drizzle-orm';
 import { db } from '@/db/client';
 import * as s from '@/db/schema';
+import { sessionSecret as secret } from '@/lib/auth/secret';
 
 const COOKIE = 'crm_session';
 const TTL_MS = 12 * 60 * 60 * 1000;
-const secret = () => process.env.SESSION_SECRET ?? 'dev-secret-change-me';
 
 /**
  * Whether to mark the session cookie `Secure`.
